@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Multiplicaciones Divertidas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg1: #e0f7fa;
+            --bg2: #fff8e1;
+            --bg3: #fce4ec;
+            --card: #ffffff;
+            --fg: #2d3436;
+            --muted: #90a4ae;
+            --accent: #ff6f00;
+            --accent2: #00bfa5;
+            --danger: #ef5350;
+            --success: #66bb6a;
+            --border: #e0e0e0;
+            --shadow: 0 6px 24px rgba(0,0,0,0.08);
+            --p1: #ff6f00;
+            --p2: #e91e63;
+            --p3: #00bfa5;
+            --p4: #5c6bc0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Baloo 2', cursive;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+
+        /* === FONDO DECORATIVO === */
+        .bg-deco {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.12;
+            animation: shapeFloat 8s ease-in-out infinite alternate;
+        }
+        .bg-shape:nth-child(1) { width: 200px; height: 200px; background: var(--p1); top: 5%; left: -3%; animation-delay: 0s; }
+        .bg-shape:nth-child(2) { width: 150px; height: 150px; background: var(--p2); top: 60%; right: -2%; animation-delay: -2s; }
+        .bg-shape:nth-child(3) { width: 180px; height: 180px; background: var(--p3); bottom: 5%; left: 30%; animation-delay: -4s; }
+        .bg-shape:nth-child(4) { width: 120px; height: 120px; background: var(--p4); top: 20%; right: 20%; animation-delay: -6s; }
+        .bg-shape:nth-child(5) { width: 100px; height: 100px; background: var(--accent); bottom: 30%; left: 60%; animation-delay: -3s; }
+        @keyframes shapeFloat {
+            0% { transform: translate(0,0) rotate(0deg) scale(1); }
+            100% { transform: translate(20px, -15px) rotate(15deg) scale(1.1); }
+        }
+
+        /* Estrellas flotantes */
+        .star {
+            position: absolute;
+            color: var(--accent);
+            opacity: 0.15;
+            animation: starTwinkle 3s ease-in-out infinite alternate;
+        }
+        @keyframes starTwinkle {
+            0% { opacity: 0.08; transform: scale(0.8) rotate(0deg); }
+            100% { opacity: 0.25; transform: scale(1.2) rotate(20deg); }
+        }
+
+        .app {
+            position: relative; z-index: 1;
+            max-width: 900px; margin: 0 auto; padding: 20px;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* === SETUP === */
+        .setup-screen {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .setup-box {
+            background: var(--card);
+            border-radius: 32px;
+            padding: 44px 36px;
+            text-align: center;
+            max-width: 500px; width: 100%;
+            box-shadow: var(--shadow), 0 0 0 1px var(--border);
+        }
+        .setup-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 4px;
+            text-shadow: 2px 2px 0 rgba(255,111,0,0.1);
+        }
+        .setup-sub {
+            color: var(--muted);
+            font-size: 1rem;
+            margin-bottom: 32px;
+            font-weight: 600;
+        }
+        .setup-label {
+            font-size: 1.05rem; font-weight: 700;
+            margin-bottom: 14px; display: block;
+        }
+        .player-opts {
+            display: flex; gap: 12px; justify-content: center;
+            margin-bottom: 24px;
+        }
+        .p-opt {
+            width: 68px; height: 68px;
+            border-radius: 18px;
+            border: 3px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 1px;
+            font-size: 1.6rem; font-weight: 800;
+            color: var(--fg);
+        }
+        .p-opt small { font-size: 0.6rem; color: var(--muted); font-weight: 600; }
+        .p-opt:hover { transform: translateY(-3px); border-color: var(--accent); }
+        .p-opt.sel {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(255,111,0,0.08), rgba(255,111,0,0.03));
+            box-shadow: 0 4px 16px rgba(255,111,0,0.15);
+            transform: translateY(-3px);
+        }
+        .p-opt.sel small { color: var(--accent); }
+
+        .names-area {
+            display: none; margin-bottom: 24px; text-align: left;
+        }
+        .names-area.show { display: block; animation: popIn 0.35s ease; }
+        .name-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+        }
+        .ndot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+        .name-row input {
+            flex: 1; padding: 10px 14px; border-radius: 14px;
+            border: 2px solid var(--border); background: #fafafa;
+            font-family: 'Baloo 2', cursive; font-size: 0.95rem;
+            color: var(--fg); outline: none; transition: border-color 0.2s;
+        }
+        .name-row input:focus { border-color: var(--accent); }
+
+        .btn-go {
+            padding: 14px 52px; border: none; border-radius: 16px;
+            font-family: 'Fredoka One', cursive; font-size: 1.2rem;
+            cursor: pointer; transition: all 0.3s;
+            background: linear-gradient(135deg, var(--accent), #ff8f00);
+            color: #fff; letter-spacing: 0.5px;
+            box-shadow: 0 4px 16px rgba(255,111,0,0.3);
+        }
+        .btn-go:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,111,0,0.4); }
+        .btn-go:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* === GAME SCREEN === */
+        .game-screen { display: none; flex: 1; flex-direction: column; animation: popIn 0.4s ease; }
+        .game-screen.show { display: flex; }
+
+        .g-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 16px; margin-bottom: 16px;
+            border-bottom: 3px solid var(--border);
+            flex-wrap: wrap; gap: 10px;
+        }
+        .g-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3rem; color: var(--accent);
+        }
+        .g-round {
+            background: linear-gradient(135deg, var(--accent), #ff8f00);
+            color: #fff; padding: 6px 18px; border-radius: 30px;
+            font-weight: 700; font-size: 0.9rem;
+            box-shadow: 0 3px 12px rgba(255,111,0,0.25);
+        }
+        .g-header-btns { display: flex; gap: 8px; }
+        .h-btn {
+            padding: 8px 16px; border-radius: 12px; border: 2px solid var(--border);
+            background: var(--card); color: var(--fg); cursor: pointer;
+            font-family: 'Baloo 2', cursive; font-size: 0.85rem; font-weight: 700;
+            transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        .h-btn:hover { transform: translateY(-1px); }
+        .h-btn.h-danger { color: var(--danger); border-color: rgba(239,83,80,0.3); }
+        .h-btn.h-danger:hover { background: rgba(239,83,80,0.06); border-color: var(--danger); }
+
+        /* Tarjetas de jugadores */
+        .players-row {
+            display: flex; gap: 12px; margin-bottom: 20px;
+            flex-wrap: wrap; justify-content: center;
+        }
+        .pcard {
+            flex: 1; min-width: 140px; max-width: 220px;
+            background: var(--card); border-radius: 20px;
+            padding: 16px 14px; text-align: center;
+            border: 3px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+            position: relative; overflow: hidden;
+        }
+        .pcard::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 4px; border-radius: 20px 20px 0 0;
+            background: var(--pc);
+            opacity: 0.4; transition: opacity 0.3s;
+        }
+        .pcard.active {
+            border-color: var(--pc);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        .pcard.active::before { opacity: 1; }
+        .pcard .pn { font-weight: 800; font-size: 0.95rem; margin-bottom: 2px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .pcard .pdot { width: 10px; height: 10px; border-radius: 50%; }
+        .pcard .ps { font-family: 'Fredoka One', cursive; font-size: 2rem; line-height: 1.1; }
+        .pcard .ptag {
+            display: inline-block; padding: 2px 12px; border-radius: 20px;
+            font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-top: 6px;
+            background: rgba(var(--pcrgb), 0.12); color: var(--pc);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .pcard.active .ptag { opacity: 1; }
+        .pcard .presult {
+            font-size: 0.8rem; margin-top: 4px; min-height: 22px; font-weight: 600;
+        }
+        .pcard .presult.ok { color: var(--success); }
+        .pcard .presult.fail { color: var(--danger); }
+
+        /* Área de pregunta */
+        .question-area {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 20px;
+        }
+        .q-label {
+            font-size: 1rem; font-weight: 700; color: var(--muted);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .q-label .qn-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .q-operation {
+            display: flex; align-items: center; gap: 16px;
+            background: var(--card); border-radius: 28px;
+            padding: 24px 40px;
+            box-shadow: var(--shadow), 0 0 0 3px var(--border);
+            transition: all 0.3s;
+        }
+        .q-operation.correct {
+            box-shadow: var(--shadow), 0 0 0 3px var(--success), 0 0 30px rgba(102,187,106,0.2);
+        }
+        .q-operation.wrong {
+            box-shadow: var(--shadow), 0 0 0 3px var(--danger), 0 0 30px rgba(239,83,80,0.2);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .q-num {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem; color: var(--fg);
+            line-height: 1;
+        }
+        .q-sign {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem; color: var(--accent);
+        }
+        .q-equals {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem; color: var(--muted);
+        }
+        .q-input {
+            width: 100px; height: 72px; border: 3px solid var(--border);
+            border-radius: 18px; text-align: center;
+            font-family: 'Fredoka One', cursive; font-size: 3rem;
+            color: var(--fg); background: #fafafa; outline: none;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+        }
+        .q-input::-webkit-outer-spin-button,
+        .q-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .q-input:focus { border-color: var(--accent); background: #fff; }
+        .q-input.input-ok { border-color: var(--success); background: #e8f5e9; color: var(--success); }
+        .q-input.input-fail { border-color: var(--danger); background: #ffebee; color: var(--danger); }
+
+        .q-feedback {
+            font-size: 1.2rem; font-weight: 800; min-height: 36px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .q-feedback.fb-ok { color: var(--success); }
+        .q-feedback.fb-fail { color: var(--danger); }
+
+        .q-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .btn-check {
+            padding: 14px 40px; border: none; border-radius: 16px;
+            font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+            cursor: pointer; transition: all 0.25s;
+            background: linear-gradient(135deg, var(--accent2), #26a69a);
+            color: #fff; box-shadow: 0 4px 16px rgba(0,191,165,0.3);
+        }
+        .btn-check:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,191,165,0.4); }
+        .btn-check:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-end {
+            padding: 14px 28px; border: 2px solid rgba(239,83,80,0.3); border-radius: 16px;
+            background: transparent; color: var(--danger); cursor: pointer;
+            font-family: 'Baloo 2', cursive; font-size: 0.95rem; font-weight: 700;
+            transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        .btn-end:hover { background: rgba(239,83,80,0.06); border-color: var(--danger); transform: translateY(-1px); }
+        .btn-end:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        /* Esperando al siguiente jugador */
+        .waiting-msg {
+            display: none; flex-direction: column; align-items: center; gap: 12px;
+            animation: popIn 0.4s ease;
+        }
+        .waiting-msg.show { display: flex; }
+        .waiting-text {
+            font-size: 1.2rem; font-weight: 700; color: var(--muted);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .waiting-text .wn-dot { width: 14px; height: 14px; border-radius: 50%; }
+        .btn-next {
+            padding: 14px 40px; border: none; border-radius: 16px;
+            font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+            cursor: pointer; transition: all 0.25s;
+            background: linear-gradient(135deg, var(--accent), #ff8f00);
+            color: #fff; box-shadow: 0 4px 16px rgba(255,111,0,0.3);
+        }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,111,0,0.4); }
+
+        /* Barra de progreso de rondas */
+        .rounds-bar {
+            display: flex; gap: 6px; justify-content: center;
+            margin-bottom: 16px;
+        }
+        .rdot {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 3px solid var(--border); background: var(--card);
+            font-size: 0.65rem; font-weight: 800; color: var(--muted);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s;
+        }
+        .rdot.done { background: var(--success); border-color: var(--success); color: #fff; }
+        .rdot.current { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.15); }
+
+        /* === MODAL === */
+        .modal-bg {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(6px); z-index: 100;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-bg.show { display: flex; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-box {
+            background: var(--card); border-radius: 28px; padding: 36px 32px;
+            text-align: center; max-width: 460px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: popIn 0.35s ease;
+        }
+        .modal-icon { font-size: 2.8rem; margin-bottom: 12px; }
+        .modal-box h2 { font-family: 'Fredoka One', cursive; font-size: 1.6rem; margin-bottom: 6px; }
+        .modal-box p { color: var(--muted); margin-bottom: 24px; font-weight: 600; font-size: 0.95rem; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .modal-btns .btn-check, .modal-btns .btn-end { padding: 12px 28px; font-size: 1rem; }
+        .modal-btns .btn-end { border-width: 2px; }
+
+        .score-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        .score-table th, .score-table td { padding: 10px 8px; text-align: center; }
+        .score-table th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border); }
+        .score-table td { font-weight: 700; border-bottom: 1px solid var(--border); }
+        .score-table .st-name { display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .score-table .st-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .score-table tr.winner-row td { background: rgba(102,187,106,0.08); }
+
+        /* Confeti */
+        .confetti-box { position: fixed; inset: 0; z-index: 99; pointer-events: none; overflow: hidden; }
+        .cpiece {
+            position: absolute; top: -20px;
+            animation: cfall linear forwards;
+        }
+        @keyframes cfall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Estrellas de acierto */
+        .star-burst {
+            position: absolute; pointer-events: none;
+            animation: starBurst 0.8s ease forwards;
+        }
+        @keyframes starBurst {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0.5) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .setup-box { padding: 32px 20px; }
+            .setup-title { font-size: 1.7rem; }
+            .p-opt { width: 58px; height: 58px; font-size: 1.3rem; }
+            .players-row { gap: 8px; }
+            .pcard { min-width: 100px; padding: 12px 8px; }
+            .pcard .ps { font-size: 1.5rem; }
+            .q-operation { padding: 18px 20px; gap: 10px; }
+            .q-num { font-size: 2.5rem; }
+            .q-sign, .q-equals { font-size: 1.8rem; }
+            .q-input { width: 80px; height: 58px; font-size: 2.2rem; }
+            .rdot { width: 22px; height: 22px; font-size: 0.55rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-deco" id="bgDeco"></div>
+<div class="confetti-box" id="confettiBox"></div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+    <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div class="app">
+
+    <!-- === SETUP === -->
+    <div class="setup-screen" id="setupScreen">
+        <div class="setup-box">
+            <div class="setup-title">Multiplicaciones Divertidas</div>
+            <p class="setup-sub">Aprende las tablas jugando con tus amigos</p>
+
+            <label class="setup-label">Cuantos jugareis?</label>
+            <div class="player-opts" id="pOpts">
+                <button class="p-opt" data-n="1" aria-label="1 jugador">1<small>solo</small></button>
+                <button class="p-opt" data-n="2" aria-label="2 jugadores">2<small>vs</small></button>
+                <button class="p-opt sel" data-n="3" aria-label="3 jugadores">3<small>trio</small></button>
+                <button class="p-opt" data-n="4" aria-label="4 jugadores">4<small>grupo</small></button>
+            </div>
+
+            <div class="names-area" id="namesArea">
+                <label class="setup-label">Nombres</label>
+                <div id="nameList"></div>
+            </div>
+
+            <button class="btn-go" id="btnGo" disabled>
+                <i class="fas fa-play"></i> Empezar
+            </button>
+        </div>
+    </div>
+
+    <!-- === JUEGO === -->
+    <div class="game-screen" id="gameScreen">
+        <header class="g-header">
+            <div class="g-title">Multiplicaciones Divertidas</div>
+            <div class="g-round" id="roundBadge">Ronda 1 / 10</div>
+            <div class="g-header-btns">
+                <button class="h-btn h-danger" id="hEnd" aria-label="Finalizar juego">
+                    <i class="fas fa-stop"></i> Finalizar
+                </button>
+            </div>
+        </header>
+
+        <div class="rounds-bar" id="roundsBar"></div>
+
+        <div class="players-row" id="playersRow"></div>
+
+        <!-- Zona de pregunta (visible cuando toca responder) -->
+        <div class="question-area" id="questionArea">
+            <div class="q-label" id="qLabel">
+                <span class="qn-dot"></span>
+                <span class="qn-text"></span>
+            </div>
+            <div class="q-operation" id="qOp">
+                <span class="q-num" id="qN1">3</span>
+                <span class="q-sign">&times;</span>
+                <span class="q-num" id="qN2">7</span>
+                <span class="q-equals">=</span>
+                <input type="number" class="q-input" id="qInput" autocomplete="off" aria-label="Tu respuesta">
+            </div>
+            <div class="q-feedback" id="qFeedback">&nbsp;</div>
+            <div class="q-actions">
+                <button class="btn-check" id="btnCheck" disabled>
+                    <i class="fas fa-check"></i> Comprobar
+                </button>
+                <button class="btn-end" id="btnEnd2">
+                    <i class="fas fa-flag-checkered"></i> Finalizar juego
+                </button>
+            </div>
+        </div>
+
+        <!-- Zona de espera (visible entre turnos) -->
+        <div class="waiting-msg" id="waitingArea">
+            <div class="waiting-text" id="waitingText">
+                <span class="wn-dot"></span>
+                <span></span>
+            </div>
+            <button class="btn-next" id="btnNext">
+                <i class="fas fa-arrow-right"></i> Siguiente turno
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // === CONSTANTES ===
+    const COLORS = ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p4)'];
+    const COLORS_RGB = ['255,111,0', '233,30,99', '0,191,165', '92,107,192'];
+    const COLORS_HEX = ['#ff6f00', '#e91e63', '#00bfa5', '#5c6bc0'];
+    const DEFAULTS = ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'];
+    const TOTAL_ROUNDS = 10;
+
+    // === ESTADO ===
+    let S = {
+        count: 0,
+        players: [],       // { name, color, colorRgb, colorHex, score, roundResults: [] }
+        round: 1,
+        turnInRound: 0,    // indice del jugador que juega en la ronda actual
+        num1: 0,
+        num2: 0,
+        answered: false,
+        gameOver: false,
+        waiting: false
+    };
+
+    // === DOM ===
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
+
+    // === FONDO DECORATIVO ===
+    (function initBg() {
+        const bg = $('#bgDeco');
+        // Formas
+        for (let i = 0; i < 5; i++) {
+            const d = document.createElement('div');
+            d.className = 'bg-shape';
+            bg.appendChild(d);
+        }
+        // Estrellas
+        for (let i = 0; i < 15; i++) {
+            const s = document.createElement('i');
+            s.className = 'fas fa-star star';
+            s.style.left = Math.random() * 100 + '%';
+            s.style.top = Math.random() * 100 + '%';
+            s.style.fontSize = (10 + Math.random() * 18) + 'px';
+            s.style.animationDelay = (Math.random() * 3) + 's';
+            s.style.animationDuration = (2 + Math.random() * 3) + 's';
+            const cols = ['#ff6f00', '#e91e63', '#00bfa5', '#5c6bc0', '#ffd54f'];
+            s.style.color = cols[Math.floor(Math.random() * cols.length)];
+            bg.appendChild(s);
+        }
+    })();
+
+    // === SETUP ===
+    $('#pOpts').addEventListener('click', e => {
+        const btn = e.target.closest('.p-opt');
+        if (!btn) return;
+        $$('.p-opt').forEach(b => b.classList.remove('sel'));
+        btn.classList.add('sel');
+        S.count = parseInt(btn.dataset.n);
+        buildNames(S.count);
+        $('#btnGo').disabled = false;
+    });
+
+    function buildNames(n) {
+        const area = $('#namesArea');
+        const list = $('#nameList');
+        area.classList.add('show');
+        list.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+            const row = document.createElement('div');
+            row.className = 'name-row';
+            row.innerHTML = `
+                <div class="ndot" style="background:${COLORS_HEX[i]}"></div>
+                <input type="text" maxlength="14" placeholder="${DEFAULTS[i]}" data-i="${i}" aria-label="Nombre jugador ${i+1}">
+            `;
+            list.appendChild(row);
+        }
+    }
+
+    // Inicializar con 3
+    S.count = 3;
+    buildNames(3);
+
+    $('#btnGo').addEventListener('click', startGame);
+
+    // === INICIO DE JUEGO ===
+    function startGame() {
+        S.players = [];
+        for (let i = 0; i < S.count; i++) {
+            const inp = $(`#nameList [data-i="${i}"]`);
+            const name = (inp && inp.value.trim()) || DEFAULTS[i];
+            S.players.push({
+                name, color: COLORS[i], colorRgb: COLORS_RGB[i], colorHex: COLORS_HEX[i],
+                score: 0, roundResults: []
+            });
+        }
+        S.round = 1;
+        S.turnInRound = 0;
+        S.answered = false;
+        S.gameOver = false;
+        S.waiting = false;
+
+        $('#setupScreen').style.display = 'none';
+        $('#gameScreen').classList.add('show');
+
+        buildRoundDots();
+        buildPlayerCards();
+        showTurn();
+    }
+
+    // === PUNTOS DE RONDA ===
+    function buildRoundDots() {
+        const bar = $('#roundsBar');
+        bar.innerHTML = '';
+        for (let r = 1; r <= TOTAL_ROUNDS; r++) {
+            const d = document.createElement('div');
+            d.className = 'rdot';
+            d.id = 'rdot' + r;
+            d.textContent = r;
+            if (r < S.round) d.classList.add('done');
+            if (r === S.round) d.classList.add('current');
+            bar.appendChild(d);
+        }
+    }
+
+    function updateRoundDots() {
+        for (let r = 1; r <= TOTAL_ROUNDS; r++) {
+            const d = $('#rdot' + r);
+            d.classList.remove('done', 'current');
+            if (r < S.round) d.classList.add('done');
+            if (r === S.round) d.classList.add('current');
+        }
+    }
+
+    // === TARJETAS DE JUGADORES ===
+    function buildPlayerCards() {
+        const row = $('#playersRow');
+        row.innerHTML = '';
+        S.players.forEach((p, i) => {
+            const c = document.createElement('div');
+            c.className = 'pcard';
+            c.id = 'pc' + i;
+            c.style.setProperty('--pc', p.color);
+            c.style.setProperty('--pcrgb', p.colorRgb);
+            c.innerHTML = `
+                <div class="pn"><span class="pdot" style="background:${p.colorHex}"></span>${esc(p.name)}</div>
+                <div class="ps" id="psc${i}" style="color:${p.colorHex}">0</div>
+                <div class="ptag">Tu turno</div>
+                <div class="presult" id="pr${i}">&nbsp;</div>
+            `;
+            row.appendChild(c);
+        });
+    }
+
+    function updatePlayerCards() {
+        S.players.forEach((p, i) => {
+            const c = $('#pc' + i);
+            c.classList.toggle('active', i === S.turnInRound && !S.gameOver && !S.waiting);
+            $('#psc' + i).textContent = p.score;
+        });
+    }
+
+    // === MOSTRAR TURNO ===
+    function showTurn() {
+        S.answered = false;
+        S.waiting = false;
+
+        const p = S.players[S.turnInRound];
+
+        // Actualizar UI general
+        $('#roundBadge').textContent = `Ronda ${S.round} / ${TOTAL_ROUNDS}`;
+        updateRoundDots();
+        updatePlayerCards();
+
+        // Limpiar resultado del jugador actual en esta ronda
+        const prEl = $(`#pr${S.turnInRound}`);
+        prEl.innerHTML = '&nbsp;';
+        prEl.className = 'presult';
+
+        // Generar números aleatorios del 2 al 9
+        S.num1 = randInt(2, 9);
+        S.num2 = randInt(2, 9);
+
+        // Mostrar pregunta
+        $('#qN1').textContent = S.num1;
+        $('#qN2').textContent = S.num2;
+
+        const qLabel = $('#qLabel');
+        qLabel.querySelector('.qn-dot').style.background = p.colorHex;
+        qLabel.querySelector('.qn-text').textContent = `Le toca a ${p.name}`;
+
+        const qOp = $('#qOp');
+        qOp.classList.remove('correct', 'wrong');
+        const qInput = $('#qInput');
+        qInput.value = '';
+        qInput.className = 'q-input';
+        qInput.disabled = false;
+        qInput.focus();
+
+        $('#qFeedback').innerHTML = '&nbsp;';
+        $('#qFeedback').className = 'q-feedback';
+        $('#btnCheck').disabled = true;
+
+        // Mostrar zona de pregunta, ocultar espera
+        $('#questionArea').style.display = '';
+        $('#waitingArea').classList.remove('show');
+    }
+
+    // === INPUT ===
+    $('#qInput').addEventListener('input', () => {
+        const val = $('#qInput').value.trim();
+        $('#btnCheck').disabled = val === '' || S.answered;
+    });
+
+    $('#qInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!$('#btnCheck').disabled) checkAnswer();
+        }
+    });
+
+    // === COMPROBAR RESPUESTA ===
+    $('#btnCheck').addEventListener('click', checkAnswer);
+
+    function checkAnswer() {
+        if (S.answered || S.gameOver) return;
+        S.answered = true;
+
+        const input = $('#qInput');
+        const userAnswer = parseInt(input.value);
+        const correctAnswer = S.num1 * S.num2;
+        const isCorrect = userAnswer === correctAnswer;
+
+        const p = S.players[S.turnInRound];
+        const qOp = $('#qOp');
+        const fb = $('#qFeedback');
+        const prEl = $(`#pr${S.turnInRound}`);
+
+        input.disabled = true;
+
+        if (isCorrect) {
+            p.score += 10;
+            input.classList.add('input-ok');
+            qOp.classList.add('correct');
+            fb.className = 'q-feedback fb-ok';
+            fb.innerHTML = '<i class="fas fa-star"></i> Correcto! +10 puntos';
+            prEl.className = 'presult ok';
+            prEl.innerHTML = `<i class="fas fa-check"></i> +10`;
+            spawnStarBurst(qOp);
+        } else {
+            input.classList.add('input-fail');
+            qOp.classList.add('wrong');
+            fb.className = 'q-feedback fb-fail';
+            fb.innerHTML = `<i class="fas fa-times-circle"></i> Era ${correctAnswer}. Sigues aprendiendo!`;
+            prEl.className = 'presult fail';
+            prEl.innerHTML = `<i class="fas fa-times"></i> 0`;
+        }
+
+        p.roundResults.push({ num1: S.num1, num2: S.num2, answer: userAnswer, correct: correctAnswer, ok: isCorrect });
+        $('#btnCheck').disabled = true;
+
+        updatePlayerCards();
+
+        // Decidir qué pasa después
+        setTimeout(() => {
+            if (S.gameOver) return;
+
+            const isLastTurnInRound = S.turnInRound >= S.count - 1;
+            const isLastRound = S.round >= TOTAL_ROUNDS;
+
+            if (isLastTurnInRound && isLastRound) {
+                // Fin del juego
+                endGame();
+                return;
+            }
+
+            // Mostrar pantalla de espera para pasar al siguiente turno
+            showWaiting();
+        }, 1400);
+    }
+
+    // === PANTALLA DE ESPERA ===
+    function showWaiting() {
+        S.waiting = true;
+        updatePlayerCards();
+
+        const isLastTurnInRound = S.turnInRound >= S.count - 1;
+        let nextPlayerIdx, msg;
+
+        if (isLastTurnInRound) {
+            // Siguiente ronda
+            nextPlayerIdx = 0;
+            msg = `Ronda ${S.round} terminada. Preparados para la ronda ${S.round + 1}!`;
+        } else {
+            nextPlayerIdx = S.turnInRound + 1;
+            const nextP = S.players[nextPlayerIdx];
+            msg = `Ahora le toca a ${nextP.name}`;
+        }
+
+        $('#questionArea').style.display = 'none';
+        const wa = $('#waitingArea');
+        wa.classList.add('show');
+        wa.querySelector('.wn-dot').style.background = COLORS_HEX[nextPlayerIdx];
+        wa.querySelector('.wn-dot').nextElementSibling.textContent = msg;
+
+        // Guardar el siguiente estado para el botón
+        $('#btnNext').onclick = () => {
+            if (isLastTurnInRound) {
+                S.round++;
+                S.turnInRound = 0;
+            } else {
+                S.turnInRound++;
+            }
+            showTurn();
+        };
+
+        $('#btnNext').focus();
+    }
+
+    // === ESTRELLAS DE ACIERTO ===
+    function spawnStarBurst(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        for (let i = 0; i < 6; i++) {
+            const star = document.createElement('i');
+            star.className = 'fas fa-star star-burst';
+            star.style.position = 'fixed';
+            star.style.left = cx + 'px';
+            star.style.top = cy + 'px';
+            star.style.fontSize = (16 + Math.random() * 14) + 'px';
+            star.style.color = ['#ff6f00', '#ffd54f', '#00bfa5', '#e91e63'][Math.floor(Math.random() * 4)];
+            star.style.zIndex = '50';
+            star.style.transform = `translate(${(Math.random() - 0.5) * 120}px, ${(Math.random() - 0.5) * 80}px)`;
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 900);
+        }
+    }
+
+    // === CONFETI ===
+    function launchConfetti() {
+        const box = $('#confettiBox');
+        box.innerHTML = '';
+        const cols = ['#ff6f00', '#e91e63', '#00bfa5', '#5c6bc0', '#ffd54f', '#66bb6a', '#fff'];
+        for (let i = 0; i < 100; i++) {
+            const p = document.createElement('div');
+            p.className = 'cpiece';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.background = cols[Math.floor(Math.random() * cols.length)];
+            p.style.animationDuration = (2 + Math.random() * 3) + 's';
+            p.style.animationDelay = Math.random() * 1.5 + 's';
+            p.style.width = (6 + Math.random() * 10) + 'px';
+            p.style.height = (6 + Math.random() * 10) + 'px';
+            p.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+            box.appendChild(p);
+        }
+        setTimeout(() => { box.innerHTML = ''; }, 6000);
+    }
+
+    // === FIN DE JUEGO (natural) ===
+    function endGame() {
+        S.gameOver = true;
+        updatePlayerCards();
+
+        // Marcar última ronda como completada
+        const lastDot = $('#rdot' + TOTAL_ROUNDS);
+        if (lastDot) { lastDot.classList.remove('current'); lastDot.classList.add('done'); }
+
+        // Ordenar por puntuación
+        const sorted = [...S.players].sort((a, b) => b.score - a.score);
+        const topScore = sorted[0].score;
+        const winners = sorted.filter(p => p.score === topScore);
+        const isTie = winners.length > 1;
+
+        launchConfetti();
+
+        let tableRows = sorted.map((p, idx) => {
+            const isW = p.score === topScore;
+            const origIdx = S.players.indexOf(p);
+            // Contar aciertos
+            const hits = p.roundResults.filter(r => r.ok).length;
+            return `<tr class="${isW ? 'winner-row' : ''}">
+                <td><div class="st-name"><span class="st-dot" style="background:${p.colorHex}"></span>${esc(p.name)}</div></td>
+                <td style="font-family:'Fredoka One',cursive;font-size:1.2rem;color:${p.colorHex}">${p.score}</td>
+                <td>${hits} / ${TOTAL_ROUNDS}</td>
+            </tr>`;
+        }).join('');
+
+        let title, icon;
+        if (isTie) {
+            title = 'Empate!';
+            icon = '<i class="fas fa-handshake" style="color:var(--accent)"></i>';
+        } else {
+            title = `${esc(sorted[0].name)} gana!`;
+            icon = '<i class="fas fa-trophy" style="color:var(--accent)"></i>';
+        }
+
+        showModal(`
+            ${icon}
+            <h2>${title}</h2>
+            <p>${topScore} puntos${isTie ? ' cada uno' : ''} — Gran trabajo!</p>
+            <table class="score-table">
+                <thead><tr><th>Jugador</th><th>Puntos</th><th>Aciertos</th></tr></thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+            <div class="modal-btns">
+                <button class="btn-check" onclick="hideModal(); goMenu();">
+                    <i class="fas fa-home"></i> Menu
+                </button>
+                <button class="btn-end" style="background:var(--accent);color:#fff;border:none;" onclick="hideModal(); restart();">
+                    <i class="fas fa-redo"></i> Jugar de nuevo
+                </button>
+            </div>
+        `);
+    }
+
+    // === FINALIZAR JUEGO (botón) ===
+    function confirmEnd() {
+        if (S.gameOver) return;
+
+        // Si estamos en espera, permitir
+        // Si estamos respondiendo, también permitir
+
+        const sorted = [...S.players].sort((a, b) => b.score - a.score);
+        let tableRows = sorted.map(p => {
+            const hits = p.roundResults.filter(r => r.ok).length;
+            const done = p.roundResults.length;
+            return `<tr>
+                <td><div class="st-name"><span class="st-dot" style="background:${p.colorHex}"></span>${esc(p.name)}</div></td>
+                <td style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:${p.colorHex}">${p.score}</td>
+                <td>${hits} / ${done}</td>
+            </tr>`;
+        }).join('');
+
+        const leader = sorted[0];
+        const rondaTexto = S.waiting ? `Ronda ${S.round - 1}` : `Ronda ${S.round}`;
+
+        showModal(`
+            <div class="modal-icon"><i class="fas fa-flag-checkered" style="color:var(--danger)"></i></div>
+            <h2>Finalizar juego?</h2>
+            <p>Se terminara en la ${rondaTexto} sin completar todas las rondas.</p>
+            <table class="score-table">
+                <thead><tr><th>Jugador</th><th>Puntos</th><th>Aciertos</th></tr></thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+            <div class="modal-btns">
+                <button class="btn-check" onclick="hideModal();">
+                    <i class="fas fa-arrow-left"></i> Seguir jugando
+                </button>
+                <button class="btn-end" style="background:var(--danger);color:#fff;border:none;" onclick="hideModal(); forceEnd();">
+                    <i class="fas fa-stop"></i> Finalizar
+                </button>
+            </div>
+        `);
+    }
+
+    function forceEnd() {
+        S.gameOver = true;
+        updatePlayerCards();
+
+        const sorted = [...S.players].sort((a, b) => b.score - a.score);
+        const topScore = sorted[0].score;
+        const winners = sorted.filter(p => p.score === topScore);
+        const isTie = winners.length > 1;
+
+        let tableRows = sorted.map(p => {
+            const hits = p.roundResults.filter(r => r.ok).length;
+            const done = p.roundResults.length;
+            const isW = p.score === topScore && done > 0;
+            return `<tr class="${isW ? 'winner-row' : ''}">
+                <td><div class="st-name"><span class="st-dot" style="background:${p.colorHex}"></span>${esc(p.name)}</div></td>
+                <td style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:${p.colorHex}">${p.score}</td>
+                <td>${hits} / ${done}</td>
+            </tr>`;
+        }).join('');
+
+        let title, sub;
+        if (done === 0 || topScore === 0) {
+            title = 'Juego cancelado';
+            sub = 'Nadie sumo puntos esta vez.';
+        } else if (isTie) {
+            title = 'Empate!';
+            sub = `${topScore} puntos cada uno.`;
+        } else {
+            title = `${esc(sorted[0].name)} iba ganando`;
+            sub = `Con ${topScore} puntos.`;
+        }
+
+        showModal(`
+            <div class="modal-icon"><i class="fas fa-hand-paper" style="color:var(--muted)"></i></div>
+            <h2>${title}</h2>
+            <p>${sub}</p>
+            <table class="score-table">
+                <thead><tr><th>Jugador</th><th>Puntos</th><th>Aciertos</th></tr></thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+            <div class="modal-btns">
+                <button class="btn-check" onclick="hideModal(); goMenu();">
+                    <i class="fas fa-home"></i> Menu
+                </button>
+                <button class="btn-end" style="background:var(--accent);color:#fff;border:none;" onclick="hideModal(); restart();">
+                    <i class="fas fa-redo"></i> Nueva partida
+                </button>
+            </div>
+        `);
+    }
+
+    $('#hEnd').addEventListener('click', confirmEnd);
+    $('#btnEnd2').addEventListener('click', confirmEnd);
+
+    // === REINICIAR ===
+    function restart() {
+        S.players.forEach(p => { p.score = 0; p.roundResults = []; });
+        S.round = 1;
+        S.turnInRound = 0;
+        S.answered = false;
+        S.gameOver = false;
+        S.waiting = false;
+        buildRoundDots();
+        buildPlayerCards();
+        showTurn();
+    }
+
+    // === VOLVER AL MENÚ ===
+    function goMenu() {
+        S.gameOver = true;
+        $('#gameScreen').classList.remove('show');
+        const ss = $('#setupScreen');
+        ss.style.display = '';
+        ss.style.animation = 'popIn 0.4s ease';
+    }
+
+    // === MODAL ===
+    function showModal(html) {
+        $('#modalBox').innerHTML = html;
+        $('#modalBg').classList.add('show');
+    }
+    function hideModal() {
+        $('#modalBg').classList.remove('show');
+    }
+    $('#modalBg').addEventListener('click', e => {
+        if (e.target === $('#modalBg')) hideModal();
+    });
+
+    // === UTILIDADES ===
+    function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+</script>
+
+</body>
+</html>
